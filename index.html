@@ -573,18 +573,17 @@
     });
   }
 
-  function go(view){
-    if(view === "editor" && state.view !== "editor"){
+  function go(view, keepForm){
+    if(view === "editor" && !keepForm){
       state.editingId = null;
       resetForm();
     }
-    if(view === "list") state.view = "list";
     state.view = view;
     document.querySelectorAll(".view").forEach(function(v){
       v.classList.toggle("active", v.id === "view-" + view);
     });
     renderNav();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    try{ window.scrollTo({ top: 0, behavior: "smooth" }); }catch(e){}
     if(view === "home") renderHome();
     if(view === "list") renderList();
     if(view === "settings") renderSettings();
@@ -914,7 +913,7 @@
       if(!e) return;
       state.editingId = e.id;
       fillForm(e);
-      go("editor");
+      go("editor", true);
     };
     $("delEntry").onclick = function(){
       var e = entries.find(function(x){ return x.id === state.detailId; });
