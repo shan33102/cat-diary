@@ -3,339 +3,674 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>小猫日记本 · Cat Diary</title>
-<meta name="description" content="一个温柔的小猫日记本，记录每天的心情与小事。数据保存在你的浏览器本地。">
+<title>小猫日记 · 记录今天的心情与小事</title>
+<meta name="description" content="一只住在云朵上的小猫，陪你记录每天的心情与小事。纯前端单文件应用，数据保存在你的浏览器本地。">
 <style>
   :root{
-    --cream:#FFF9F2;
-    --paper:#FFFFFF;
-    --ink:#4A3A31;
-    --ink-soft:#8B7A6E;
-    --line:#F0E4D8;
-    --primary:#F08A5D;
-    --primary-deep:#D9704A;
-    --primary-soft:#FDECE2;
-    --mint:#7FB89C;
-    --mint-soft:#E8F4EE;
-    --shadow:0 10px 30px rgba(122,86,60,.08);
-    --shadow-sm:0 4px 14px rgba(122,86,60,.07);
-    --radius:20px;
+    --pink:#FFB3C7;
+    --pink-deep:#FF8FAB;
+    --pink-soft:#FFE6EC;
+    --pink-mist:#FFF3F6;
+    --peach:#FFDFCB;
+    --peach-soft:#FFF0E6;
+    --mint:#A8DCC9;
+    --mint-deep:#7CC5AC;
+    --mint-soft:#EAF7F1;
+    --gold:#F7D9A0;
+    --gold-soft:#FDF3DF;
+    --ink:#6E5A57;
+    --ink-mid:#9A8580;
+    --ink-soft:#BCA9A4;
+    --line:#F7E7EA;
+    --card:#FFFFFF;
+    --r-lg:28px;
+    --r-md:20px;
+    --r-sm:14px;
+    --sh:0 16px 40px rgba(212,158,170,.16);
+    --sh-sm:0 8px 22px rgba(212,158,170,.12);
+    --sh-xs:0 3px 10px rgba(212,158,170,.10);
   }
-  *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
   body{
-    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
-    background:
-      radial-gradient(circle at 12% 8%, #FFEEDF 0%, transparent 42%),
-      radial-gradient(circle at 88% 92%, #E9F5EE 0%, transparent 40%),
-      var(--cream);
+    min-height:100vh;
+    font-family:"PingFang SC","HarmonyOS Sans SC","Hiragino Sans GB","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
     color:var(--ink);
-    -webkit-font-smoothing:antialiased;
     line-height:1.7;
+    background:
+      radial-gradient(900px 620px at 8% -8%, #FFE9EF 0%, rgba(255,233,239,0) 62%),
+      radial-gradient(760px 520px at 96% 4%, #FFEFE2 0%, rgba(255,239,226,0) 60%),
+      radial-gradient(880px 620px at 70% 104%, #E8F6F0 0%, rgba(232,246,240,0) 62%),
+      linear-gradient(165deg,#FFF7F8 0%,#FFF9F5 46%,#F6FBF8 100%);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
   }
-  button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
-  input,textarea,select{font-family:inherit;color:inherit}
-  ::selection{background:var(--primary-soft);color:var(--primary-deep)}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  input,textarea,select{font:inherit;color:inherit}
+  ::selection{background:var(--pink-soft);color:#C4667E}
 
-  /* ---------- 布局 ---------- */
-  .app{display:flex;min-height:100vh;max-width:1240px;margin:0 auto}
-  .sidebar{
-    width:236px;flex-shrink:0;padding:28px 18px;
-    display:flex;flex-direction:column;gap:26px;
-    position:sticky;top:0;height:100vh;
+  /* 装饰层 */
+  .deco{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+  .deco .paw{position:absolute;opacity:.5}
+  .deco .blob{position:absolute;border-radius:50%;filter:blur(46px);opacity:.5}
+
+  .shell{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:22px 26px 72px}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{
+    display:flex;align-items:center;gap:18px;
+    background:rgba(255,255,255,.72);
+    backdrop-filter:blur(18px) saturate(1.4);
+    border:1px solid rgba(255,255,255,.9);
+    border-radius:24px;
+    padding:11px 16px;
+    box-shadow:var(--sh-sm);
+    position:sticky;top:14px;z-index:30;
   }
-  .brand{display:flex;align-items:center;gap:10px;padding:0 8px}
-  .brand-cat{font-size:30px;line-height:1;transform:rotate(-4deg)}
-  .brand-text strong{display:block;font-size:17px;letter-spacing:.5px}
-  .brand-text span{font-size:11px;color:var(--ink-soft);letter-spacing:1.6px;text-transform:uppercase}
-  .nav{display:flex;flex-direction:column;gap:6px}
+  .brand{display:flex;align-items:center;gap:10px;padding-right:6px}
+  .brand-ava{
+    width:42px;height:42px;border-radius:15px;flex-shrink:0;
+    background:linear-gradient(150deg,#FFE3EA,#FFEFE4);
+    display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9);
+  }
+  .brand-ava svg{width:30px;height:30px}
+  .brand-txt strong{display:block;font-size:16px;letter-spacing:.2px}
+  .brand-txt span{font-size:11px;color:var(--ink-soft);letter-spacing:2px;text-transform:uppercase}
+
+  .nav{display:flex;gap:6px;margin-left:6px}
   .nav-btn{
-    display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:14px;
-    font-size:14.5px;color:var(--ink-soft);transition:.18s;text-align:left;width:100%;
+    display:inline-flex;align-items:center;gap:7px;
+    padding:9px 16px;border-radius:999px;font-size:13.5px;color:var(--ink-mid);
+    transition:.2s;white-space:nowrap;
   }
-  .nav-btn .ico{font-size:17px;width:22px;text-align:center}
-  .nav-btn:hover{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
-  .nav-btn.active{background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(240,138,93,.32)}
-  .side-card{
-    margin-top:auto;background:#fff;border-radius:18px;padding:16px;
-    box-shadow:var(--shadow-sm);font-size:12.5px;color:var(--ink-soft);
+  .nav-btn .dot{font-size:14px;line-height:1}
+  .nav-btn:hover{background:#fff;color:var(--ink);box-shadow:var(--sh-xs)}
+  .nav-btn.active{
+    background:linear-gradient(135deg,#FFC2D2,#FFA9C0);
+    color:#fff;box-shadow:0 8px 20px rgba(255,143,171,.34);
   }
-  .side-card b{color:var(--ink);display:block;margin-bottom:4px;font-size:13px}
-  .main{flex:1;min-width:0;padding:34px 30px 60px;display:flex;flex-direction:column;gap:22px}
-  .view{display:none;flex-direction:column;gap:22px;animation:rise .32s ease both}
-  .view.active{display:flex}
-  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .top-right{margin-left:auto;display:flex;align-items:center;gap:9px}
+  .icon-btn{
+    width:40px;height:40px;border-radius:14px;display:grid;place-items:center;
+    background:#fff;box-shadow:var(--sh-xs);color:var(--ink-mid);transition:.18s;font-size:16px;
+  }
+  .icon-btn:hover{color:var(--pink-deep);transform:translateY(-1px)}
 
-  /* ---------- 通用组件 ---------- */
-  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  .page-head h1{font-size:26px;letter-spacing:-.4px}
-  .page-head p{font-size:13.5px;color:var(--ink-soft)}
-  .card{background:var(--paper);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow);border:1px solid rgba(240,228,216,.7)}
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:7px;
-    padding:11px 20px;border-radius:13px;font-size:14px;font-weight:500;
-    transition:.18s;white-space:nowrap;
-  }
-  .btn-primary{background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(240,138,93,.28)}
-  .btn-primary:hover{background:var(--primary-deep);transform:translateY(-1px)}
-  .btn-ghost{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm);border:1px solid var(--line)}
-  .btn-ghost:hover{border-color:#E5D2C2;transform:translateY(-1px)}
-  .btn-danger{background:#FDECEA;color:#C2453B}
-  .btn-danger:hover{background:#F9DBD7}
-  .btn-sm{padding:8px 14px;font-size:13px;border-radius:11px}
+  /* ---------- 视图 ---------- */
+  .view{display:none;padding-top:22px}
+  .view.active{display:block;animation:up .38s cubic-bezier(.22,.9,.24,1) both}
+  @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 
-  /* ---------- 首页 ---------- */
+  /* ---------- Hero ---------- */
   .hero{
-    position:relative;overflow:hidden;border-radius:24px;padding:30px 32px;
-    background:linear-gradient(120deg,#FFE7D6 0%,#FDE8F0 52%,#E7F4EC 100%);
-    box-shadow:var(--shadow);
+    position:relative;overflow:hidden;
+    border-radius:32px;
+    padding:38px 40px;
+    min-height:300px;
+    background:
+      radial-gradient(520px 320px at 18% 10%, #FFF0F4 0%, rgba(255,240,244,0) 70%),
+      radial-gradient(560px 360px at 86% 84%, #EFF9F4 0%, rgba(239,249,244,0) 70%),
+      linear-gradient(120deg,#FFF4F7 0%,#FFF9F3 52%,#F4FBF7 100%);
+    border:1px solid rgba(255,255,255,.95);
+    box-shadow:var(--sh);
+    display:flex;align-items:center;gap:20px;
   }
   .hero::after{
-    content:"🐾";position:absolute;right:26px;bottom:8px;font-size:110px;opacity:.13;transform:rotate(-18deg);
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(rgba(255,179,199,.35) 1px, transparent 1px);
+    background-size:22px 22px;opacity:.35;
+    -webkit-mask-image:linear-gradient(120deg,transparent 30%,#000 78%);
+            mask-image:linear-gradient(120deg,transparent 30%,#000 78%);
   }
-  .hero h2{font-size:23px;margin-bottom:8px}
-  .hero p{font-size:14px;color:#7A6558;max-width:480px}
-  .hero .btn{margin-top:18px}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
-  .stat{background:#fff;border-radius:18px;padding:18px;box-shadow:var(--shadow-sm);border:1px solid rgba(240,228,216,.7)}
-  .stat .k{font-size:12.5px;color:var(--ink-soft);display:flex;align-items:center;gap:5px}
-  .stat .v{font-size:29px;font-weight:600;letter-spacing:-1px;margin-top:4px;font-variant-numeric:tabular-nums}
-  .stat .v small{font-size:13px;font-weight:500;color:var(--ink-soft);margin-left:2px}
-  .grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:start}
-  .sec-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
-  .sec-title h3{font-size:16px}
-  .sec-title .link{font-size:13px;color:var(--primary-deep)}
-  .sec-title .link:hover{text-decoration:underline}
+  .hero-copy{position:relative;z-index:2;max-width:360px;flex-shrink:0}
+  .hero-badge{
+    display:inline-flex;align-items:center;gap:7px;
+    background:#fff;border-radius:999px;padding:6px 14px;
+    font-size:12px;color:var(--pink-deep);box-shadow:var(--sh-xs);margin-bottom:14px;
+  }
+  .hero h1{
+    font-size:36px;line-height:1.24;letter-spacing:1px;
+    color:#5F4B48;font-weight:700;
+  }
+  .hero h1 em{
+    font-style:normal;
+    background:linear-gradient(120deg,#FF9DB6,#FFB98C 70%);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  }
+  .hero p{font-size:14px;color:var(--ink-mid);margin-top:8px}
+  .hero-actions{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border-radius:999px;font-size:13.5px;font-weight:500;padding:12px 22px;
+    transition:.2s;white-space:nowrap;
+  }
+  .btn-main{background:linear-gradient(135deg,#FFB7C9,#FF95B0);color:#fff;box-shadow:0 12px 26px rgba(255,143,171,.38)}
+  .btn-main:hover{transform:translateY(-2px);box-shadow:0 16px 32px rgba(255,143,171,.44)}
+  .btn-soft{background:rgba(255,255,255,.92);color:#B4707F;box-shadow:var(--sh-xs)}
+  .btn-soft:hover{transform:translateY(-2px);color:var(--pink-deep)}
+  .btn-line{background:#fff;color:var(--ink-mid);box-shadow:var(--sh-xs)}
+  .btn-line:hover{color:var(--ink)}
+  .btn-danger{background:#FFF0F0;color:#D9737A;box-shadow:var(--sh-xs)}
+  .btn-danger:hover{background:#FFE4E4}
+  .btn-sm{padding:8px 15px;font-size:12.5px}
 
-  .mood-bars{display:flex;flex-direction:column;gap:13px}
-  .mood-row{display:flex;align-items:center;gap:11px;font-size:13px}
-  .mood-row .emo{font-size:17px;width:24px}
-  .mood-row .lbl{width:44px;color:var(--ink-soft);flex-shrink:0}
-  .bar{flex:1;height:9px;background:#F6EDE5;border-radius:99px;overflow:hidden}
-  .bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#F8A87C,#F08A5D);transition:width .6s cubic-bezier(.2,.8,.2,1)}
-  .mood-row .num{width:26px;text-align:right;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+  .hero-art{position:relative;z-index:1;flex:1;display:flex;justify-content:center;min-width:0}
+  .cat-scene{width:100%;max-width:330px;height:auto;animation:floaty 5.5s ease-in-out infinite}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 
-  .mini-list{display:flex;flex-direction:column;gap:11px}
+  /* 悬浮「查看日记」 */
+  .peek{
+    position:relative;z-index:3;width:250px;flex-shrink:0;
+    background:rgba(255,255,255,.9);
+    backdrop-filter:blur(12px);
+    border-radius:24px;padding:14px;
+    box-shadow:0 18px 44px rgba(212,158,170,.2);
+    border:1px solid #fff;
+  }
+  .peek-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:0 4px}
+  .peek-head b{font-size:13px;display:flex;align-items:center;gap:6px}
+  .peek-x{width:22px;height:22px;border-radius:50%;background:var(--pink-soft);color:#C97B8C;font-size:12px;display:grid;place-items:center;line-height:1}
+  .peek-list{display:flex;flex-direction:column;gap:7px;max-height:186px;overflow:auto}
+  .peek-item{
+    display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:14px;
+    background:#FFF7F9;text-align:left;transition:.18s;border:1px solid transparent;
+  }
+  .peek-item:nth-child(even){background:#F4FBF8}
+  .peek-item:hover{transform:translateX(2px);border-color:var(--pink-soft);background:#fff}
+  .peek-emo{font-size:19px;line-height:1}
+  .peek-txt{min-width:0;flex:1}
+  .peek-txt b{display:block;font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .peek-txt span{display:block;font-size:10.5px;color:var(--ink-soft)}
+  .peek-empty{padding:18px 8px;text-align:center;font-size:12px;color:var(--ink-soft)}
+
+  /* ---------- 统计卡 ---------- */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+  .stat{
+    position:relative;border-radius:26px;padding:18px 20px 16px;
+    background:#fff;border:1px solid rgba(255,255,255,.95);
+    box-shadow:var(--sh-sm);overflow:hidden;
+  }
+  .stat.pink{background:linear-gradient(150deg,#FFF4F7,#FFEDF2)}
+  .stat.peach{background:linear-gradient(150deg,#FFFAF3,#FFF0E2)}
+  .stat.mint{background:linear-gradient(150deg,#F5FCF8,#E9F7F0)}
+  .stat-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .stat-title{font-size:13px;color:#8B7570;display:flex;align-items:center;gap:7px}
+  .stat-title .ico{
+    width:24px;height:24px;border-radius:9px;background:#fff;display:grid;place-items:center;font-size:13px;
+    box-shadow:var(--sh-xs);
+  }
+  .stat-badge{
+    width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:11px;color:#fff;
+    background:var(--mint);box-shadow:0 4px 10px rgba(124,197,172,.4);flex-shrink:0;
+  }
+  .stat-val{display:flex;align-items:baseline;gap:6px;margin:9px 0 4px}
+  .stat-val b{font-size:30px;line-height:1.05;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+  .stat-val span{font-size:12px;color:var(--ink-soft)}
+  .spark{display:flex;align-items:flex-end;gap:5px;height:42px;margin-top:6px}
+  .spark i{
+    flex:1;border-radius:5px 5px 4px 4px;min-height:4px;
+    background:rgba(255,255,255,.85);transition:height .5s cubic-bezier(.2,.8,.2,1);
+  }
+  .stat.pink .spark i{background:#FFD3DF}
+  .stat.peach .spark i{background:#FFE0C9}
+  .stat.mint .spark i{background:#CFEEE2}
+  .spark i.on{background:linear-gradient(180deg,#FFB3C7,#FF97B3)}
+  .stat.peach .spark i.on{background:linear-gradient(180deg,#FFCFA8,#FFB37E)}
+  .stat.mint .spark i.on{background:linear-gradient(180deg,#B3E6D3,#8FD3B9)}
+  .spark-lab{display:flex;gap:5px;margin-top:5px}
+  .spark-lab span{flex:1;text-align:center;font-size:9.5px;color:var(--ink-soft)}
+
+  /* ---------- 主网格 ---------- */
+  .grid-home{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  .card{
+    background:rgba(255,255,255,.94);
+    border:1px solid rgba(255,255,255,.95);
+    border-radius:var(--r-lg);
+    padding:22px 24px;
+    box-shadow:var(--sh);
+  }
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+  .card-head h3{font-size:15.5px;font-weight:600;display:flex;align-items:center;gap:8px}
+  .card-head h3 .ico{
+    width:26px;height:26px;border-radius:10px;display:grid;place-items:center;font-size:13px;
+    background:var(--pink-soft);color:#D3718A;
+  }
+  .link{font-size:12.5px;color:#C0808F;transition:.15s}
+  .link:hover{color:var(--pink-deep);text-decoration:underline}
+
+  .mood-body{display:flex;gap:20px;align-items:center}
+  .mood-orb{
+    width:104px;height:104px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;
+    background:conic-gradient(#FFC2D2 0turn 1turn);
+    box-shadow:0 10px 26px rgba(255,179,199,.36), inset 0 0 0 8px #fff;
+    position:relative;font-size:38px;
+  }
+  .mood-orb::after{
+    content:"";position:absolute;inset:12px;border-radius:50%;background:#fff;
+  }
+  .mood-orb span{position:relative;z-index:1;line-height:1}
+  .mood-orb small{position:absolute;bottom:-2px;font-size:10.5px;color:var(--ink-soft);background:#fff;border-radius:99px;padding:1px 9px;box-shadow:var(--sh-xs);z-index:2}
+  .mood-bars{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0}
+  .mood-row{display:flex;align-items:center;gap:9px;font-size:12px}
+  .mood-row .e{font-size:14px;width:20px;flex-shrink:0}
+  .mood-row .n{width:32px;color:var(--ink-soft);flex-shrink:0;font-size:11.5px}
+  .track{flex:1;height:8px;border-radius:99px;background:#F9EFF1;overflow:hidden}
+  .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FFD1DE,#FFAFC5);transition:width .55s cubic-bezier(.2,.8,.2,1)}
+  .mood-row .c{width:20px;text-align:right;font-size:11px;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+
+  /* 日历 */
+  .cal-head{display:flex;align-items:center;gap:8px}
+  .cal-month{font-size:13px;color:var(--ink-mid);margin-left:2px}
+  .cal-nav{display:flex;gap:4px;margin-left:auto}
+  .cal-nav button{
+    width:26px;height:26px;border-radius:9px;background:#FFF5F7;color:#C08C99;font-size:12px;
+    display:grid;place-items:center;transition:.15s;
+  }
+  .cal-nav button:hover{background:var(--pink-soft);color:var(--pink-deep)}
+  .cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
+  .cal-week span{text-align:center;font-size:10.5px;color:var(--ink-soft)}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal-cell{
+    position:relative;aspect-ratio:1;border-radius:11px;background:#FCF7F8;
+    display:grid;place-items:center;font-size:11.5px;color:#B7A5A2;transition:.16s;
+  }
+  .cal-cell.empty{background:transparent}
+  .cal-cell.has{color:#8A6E6C;font-weight:500;background:#FFF0F4}
+  .cal-cell.has::after{
+    content:"";position:absolute;bottom:4px;width:4px;height:4px;border-radius:50%;background:var(--pink-deep);
+  }
+  .cal-cell.has.m-happy{background:#FFF0F4}
+  .cal-cell.has.m-sweet{background:#FFF0F7}
+  .cal-cell.has.m-calm{background:#F1F8FF}
+  .cal-cell.has.m-think{background:#F5F1FF}
+  .cal-cell.has.m-tired{background:#FFF8EA}
+  .cal-cell.has.m-sad{background:#F2F6FB}
+  .cal-cell.has.m-angry{background:#FFF0EE}
+  .cal-cell.today{outline:2px solid #FFC2D2;outline-offset:1px}
+  .cal-cell:hover{transform:scale(1.06)}
+  .cal-legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:10.5px;color:var(--ink-soft)}
+  .cal-legend span{display:flex;align-items:center;gap:5px}
+  .cal-legend i{width:8px;height:8px;border-radius:3px;background:var(--pink-deep)}
+
+  /* 最近日记 */
+  .recent{margin-top:18px}
+  .recent-list{display:flex;flex-direction:column;gap:9px}
   .mini{
-    display:flex;gap:13px;padding:13px 15px;border-radius:15px;background:#FFFDFB;
-    border:1px solid var(--line);transition:.18s;cursor:pointer;text-align:left;width:100%;
+    display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;
+    background:#FFFCFD;border:1px solid var(--line);text-align:left;width:100%;transition:.18s;
   }
-  .mini:hover{background:#fff;box-shadow:var(--shadow-sm);border-color:#EDDACA;transform:translateX(2px)}
-  .mini .emo{font-size:22px;line-height:1.2}
-  .mini .txt{min-width:0;flex:1}
-  .mini .ttl{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .mini .sub{font-size:12px;color:var(--ink-soft);margin-top:2px}
-  .empty{
-    text-align:center;padding:34px 20px;color:var(--ink-soft);font-size:13.5px;
-  }
-  .empty .big{font-size:38px;display:block;margin-bottom:10px;opacity:.85}
+  .mini:hover{background:#fff;box-shadow:var(--sh-sm);transform:translateX(3px);border-color:#FFE0E8}
+  .mini .e{font-size:22px;line-height:1;flex-shrink:0}
+  .mini .t{min-width:0;flex:1}
+  .mini .t b{display:block;font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini .t span{display:block;font-size:11.5px;color:var(--ink-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini .arrow{color:#E6C6CE;font-size:14px}
 
-  /* ---------- 列表 ---------- */
-  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .empty{text-align:center;padding:30px 16px;color:var(--ink-soft);font-size:12.5px}
+  .empty .big{display:block;font-size:34px;margin-bottom:8px;opacity:.9}
+
+  /* ---------- 列表页 ---------- */
+  .page-top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+  .page-top h2{font-size:24px;letter-spacing:.4px}
+  .page-top p{font-size:12.5px;color:var(--ink-mid);margin-top:3px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
   .search{position:relative;flex:1;min-width:220px}
   .search input{
-    width:100%;padding:12px 16px 12px 40px;border-radius:13px;border:1px solid var(--line);
-    background:#fff;font-size:14px;outline:none;transition:.18s;box-shadow:var(--shadow-sm);
+    width:100%;padding:12px 16px 12px 40px;border-radius:999px;border:1px solid #fff;
+    background:#fff;font-size:13.5px;outline:none;transition:.2s;box-shadow:var(--sh-xs);
   }
-  .search input:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft)}
-  .search .mag{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.5}
+  .search input::placeholder{color:var(--ink-soft)}
+  .search input:focus{border-color:#FFD3DE;box-shadow:0 0 0 4px #FFF0F4}
+  .search .mag{position:absolute;left:15px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.55}
   select.sort{
-    padding:12px 14px;border-radius:13px;border:1px solid var(--line);background:#fff;
-    font-size:13.5px;outline:none;box-shadow:var(--shadow-sm);cursor:pointer;
+    padding:12px 16px;border-radius:999px;border:1px solid #fff;background:#fff;
+    font-size:13px;outline:none;box-shadow:var(--sh-xs);cursor:pointer;color:var(--ink-mid);
   }
-  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
   .chip{
-    padding:7px 14px;border-radius:99px;font-size:13px;background:#fff;border:1px solid var(--line);
-    color:var(--ink-soft);transition:.16s;
+    padding:7px 14px;border-radius:999px;font-size:12.5px;background:#fff;color:var(--ink-mid);
+    box-shadow:var(--sh-xs);transition:.16s;border:1px solid transparent;
   }
-  .chip:hover{border-color:#E7D3C2;color:var(--ink)}
-  .chip.on{background:var(--primary);color:#fff;border-color:var(--primary);box-shadow:0 6px 14px rgba(240,138,93,.25)}
-  .entries{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:16px}
+  .chip:hover{transform:translateY(-1px);color:#C0808F}
+  .chip.on{background:linear-gradient(135deg,#FFB7C9,#FF9DB7);color:#fff;box-shadow:0 8px 18px rgba(255,143,171,.3)}
+  .entries{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:14px}
   .entry{
-    background:#fff;border-radius:18px;padding:20px;box-shadow:var(--shadow-sm);
-    border:1px solid rgba(240,228,216,.8);cursor:pointer;transition:.2s;
-    display:flex;flex-direction:column;gap:9px;min-height:172px;
+    background:#fff;border-radius:22px;padding:18px 20px;border:1px solid rgba(255,255,255,.9);
+    box-shadow:var(--sh-sm);cursor:pointer;transition:.2s;display:flex;flex-direction:column;gap:8px;min-height:168px;
   }
-  .entry:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(122,86,60,.12);border-color:#EFDACB}
-  .entry .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-  .entry .emo{font-size:24px}
-  .entry .date{font-size:11.5px;color:var(--ink-soft);letter-spacing:.3px}
-  .entry h4{font-size:15.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-  .entry .excerpt{
-    font-size:13px;color:var(--ink-soft);line-height:1.65;flex:1;
+  .entry:hover{transform:translateY(-4px);box-shadow:0 20px 40px rgba(212,158,170,.2)}
+  .entry-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .entry-top .emo{font-size:22px;line-height:1}
+  .entry-top .date{font-size:11px;color:var(--ink-soft);letter-spacing:.3px}
+  .entry h4{font-size:14.5px;font-weight:600;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .entry .ex{
+    font-size:12.5px;color:var(--ink-mid);line-height:1.7;flex:1;
     display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
   }
-  .tags{display:flex;gap:6px;flex-wrap:wrap}
-  .tag{font-size:11.5px;padding:3px 9px;border-radius:99px;background:var(--mint-soft);color:#4E8A70}
+  .tags{display:flex;gap:5px;flex-wrap:wrap}
+  .tag{font-size:10.5px;padding:2px 9px;border-radius:99px;background:var(--mint-soft);color:#5FA98C}
 
   /* ---------- 详情 ---------- */
-  .detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
-  .detail-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px}
-  .pill{font-size:12.5px;padding:5px 12px;border-radius:99px;background:#F7EFE7;color:var(--ink-soft)}
-  .detail-title{font-size:24px;line-height:1.45;margin-top:14px}
-  .detail-body{font-size:15px;line-height:2;white-space:pre-wrap;word-break:break-word;color:#584639;margin-top:18px}
-  .detail-foot{margin-top:24px;padding-top:16px;border-top:1px dashed var(--line);font-size:12px;color:var(--ink-soft)}
+  .detail-wrap{max-width:720px;margin:0 auto}
+  .detail-card{background:#fff;border-radius:30px;padding:34px 38px;box-shadow:var(--sh);border:1px solid rgba(255,255,255,.95)}
+  .detail-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .pill{font-size:11.5px;padding:4px 12px;border-radius:99px;background:#FFF3F6;color:#B4848F}
+  .pill.mint{background:var(--mint-soft);color:#5FA98C}
+  .detail-title{font-size:26px;line-height:1.5;margin:14px 0 4px;letter-spacing:.4px}
+  .detail-body{
+    font-size:15px;line-height:2.05;white-space:pre-wrap;word-break:break-word;color:#6B5652;
+    margin-top:18px;padding-top:18px;border-top:1px dashed #F5E4E7;
+  }
+  .detail-foot{margin-top:22px;font-size:11px;color:var(--ink-soft)}
+  .detail-acts{display:flex;gap:9px;justify-content:flex-end;margin-top:8px;flex-wrap:wrap}
 
   /* ---------- 编辑器 ---------- */
-  .form{display:flex;flex-direction:column;gap:18px}
-  .field label{display:block;font-size:13px;color:var(--ink-soft);margin-bottom:7px}
+  .editor-wrap{max-width:760px;margin:0 auto}
+  .form-card{background:#fff;border-radius:30px;padding:30px 34px;box-shadow:var(--sh);border:1px solid rgba(255,255,255,.95)}
+  .field{margin-bottom:17px}
+  .field label{display:block;font-size:12.5px;color:var(--ink-mid);margin-bottom:7px;display:flex;align-items:center;gap:6px}
+  .field label b{color:var(--pink-deep);font-weight:600}
   .field input[type=text],.field input[type=date],.field textarea,.field select{
-    width:100%;padding:12px 15px;border-radius:13px;border:1px solid var(--line);
-    background:#fff;font-size:14.5px;outline:none;transition:.18s;
+    width:100%;padding:12px 16px;border-radius:16px;border:1.5px solid #F7E9EC;background:#FFFCFD;
+    font-size:14px;outline:none;transition:.18s;
   }
-  .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft)}
-  .field textarea{min-height:240px;resize:vertical;line-height:1.9}
-  .row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  .field input::placeholder,.field textarea::placeholder{color:#CBB8B4}
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:#FFC9D6;background:#fff;box-shadow:0 0 0 4px #FFF2F5}
+  .field textarea{min-height:220px;resize:vertical;line-height:1.95}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
   .picker{display:flex;gap:8px;flex-wrap:wrap}
   .pick{
-    width:46px;height:46px;border-radius:14px;background:#fff;border:1px solid var(--line);
-    font-size:21px;display:flex;align-items:center;justify-content:center;transition:.16s;
+    width:48px;height:48px;border-radius:16px;background:#FFFCFD;border:1.5px solid #F7E9EC;
+    display:grid;place-items:center;font-size:21px;transition:.16s;
   }
-  .pick:hover{transform:translateY(-2px);border-color:#E7D3C2}
-  .pick.on{border-color:var(--primary);background:var(--primary-soft);box-shadow:0 0 0 3px var(--primary-soft)}
-  .form-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
-  .hint{font-size:12px;color:var(--ink-soft)}
-  .counter{font-size:12px;color:var(--ink-soft);text-align:right}
+  .pick:hover{transform:translateY(-2px);border-color:#FFD3DE}
+  .pick.on{border-color:#FFB3C7;background:#FFF2F5;box-shadow:0 0 0 3px #FFF0F4}
+  .counter{text-align:right;font-size:11px;color:var(--ink-soft);margin-top:6px}
+  .form-acts{display:flex;gap:10px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
 
   /* ---------- 设置 ---------- */
-  .set-item{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:16px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}
+  .set-wrap{max-width:720px;margin:0 auto}
+  .set-item{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 0;border-bottom:1px dashed #F5E4E7;flex-wrap:wrap}
   .set-item:last-child{border-bottom:none;padding-bottom:0}
-  .set-item .info b{display:block;font-size:14.5px;font-weight:500}
-  .set-item .info span{font-size:12.5px;color:var(--ink-soft)}
-  .danger-zone{border:1px solid #F6D9D5;background:#FFFAF9;border-radius:16px;padding:6px 18px;margin-top:18px}
+  .set-item:first-child{padding-top:0}
+  .set-item .info b{display:block;font-size:13.5px;font-weight:600}
+  .set-item .info span{font-size:12px;color:var(--ink-mid)}
+  .danger-zone{margin-top:16px;border-radius:18px;border:1px dashed #FFD3DE;background:#FFF8F9;padding:4px 16px}
 
-  /* ---------- 弹层 / 提示 ---------- */
-  .toast-wrap{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:99;align-items:center}
-  .toast{
-    background:#3E3027;color:#fff;font-size:13.5px;padding:11px 20px;border-radius:99px;
-    box-shadow:0 10px 26px rgba(62,48,39,.28);animation:pop .25s ease both;white-space:nowrap;
-  }
-  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+  /* ---------- 弹层 ---------- */
   .overlay{
-    position:fixed;inset:0;background:rgba(74,58,49,.36);backdrop-filter:blur(3px);
-    display:none;align-items:center;justify-content:center;padding:20px;z-index:100;
+    position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;padding:20px;
+    background:rgba(110,90,87,.28);backdrop-filter:blur(4px);
   }
   .overlay.on{display:flex}
-  .modal{background:#fff;border-radius:22px;padding:26px;max-width:400px;width:100%;box-shadow:0 24px 60px rgba(74,58,49,.28);animation:pop .22s ease both}
-  .modal h3{font-size:18px;margin-bottom:8px}
-  .modal p{font-size:13.5px;color:var(--ink-soft);margin-bottom:20px}
-  .modal .acts{display:flex;gap:10px;justify-content:flex-end}
-  .mb-nav{display:none}
+  .modal{
+    width:100%;max-width:380px;background:#fff;border-radius:26px;padding:26px;
+    box-shadow:0 30px 60px rgba(110,90,87,.24);animation:pop .24s cubic-bezier(.22,.9,.24,1) both;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+  .modal h3{font-size:17px;margin-bottom:8px}
+  .modal p{font-size:13px;color:var(--ink-mid);margin-bottom:20px;line-height:1.7}
+  .modal .acts{display:flex;gap:9px;justify-content:flex-end}
 
-  @media (max-width:900px){
-    .grid-2{grid-template-columns:1fr}
-    .stats{grid-template-columns:repeat(2,1fr)}
-    .row{grid-template-columns:1fr}
+  .toasts{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:80;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+  .toast{
+    background:rgba(110,90,87,.94);color:#fff;font-size:12.5px;padding:10px 20px;border-radius:99px;
+    box-shadow:0 14px 30px rgba(110,90,87,.3);animation:pop .22s ease both;white-space:nowrap;
+  }
+
+  /* ---------- 移动端 ---------- */
+  .mnav{display:none}
+  @media (max-width:980px){
+    .hero{flex-wrap:wrap;padding:28px 26px}
+    .peek{width:100%;order:3}
+    .hero-art{order:2;max-width:260px}
+    .stats{grid-template-columns:1fr}
+    .grid-home{grid-template-columns:1fr}
   }
   @media (max-width:720px){
-    .app{flex-direction:column}
-    .sidebar{display:none}
-    .main{padding:20px 16px 96px}
-    .hero{padding:24px 22px}
-    .hero h2{font-size:20px}
-    .detail-title{font-size:20px}
-    .mb-nav{
-      display:flex;position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.94);
-      backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 6px 10px;z-index:50;
+    .shell{padding:14px 14px 92px}
+    .topbar{padding:9px 12px;gap:10px;top:8px}
+    .nav{display:none}
+    .brand-txt span{display:none}
+    .hero{padding:24px 20px;border-radius:26px}
+    .hero h1{font-size:27px}
+    .hero-art{max-width:200px;margin:0 auto}
+    .hero-copy{max-width:none}
+    .card{padding:18px;border-radius:24px}
+    .mood-body{gap:14px}
+    .mood-orb{width:88px;height:88px;font-size:32px}
+    .row3{grid-template-columns:1fr}
+    .detail-card{padding:24px 20px;border-radius:24px}
+    .form-card{padding:20px;border-radius:24px}
+    .detail-title{font-size:21px}
+    .mnav{
+      display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;
+      background:rgba(255,255,255,.92);backdrop-filter:blur(16px);
+      border-top:1px solid #FCEBEF;padding:8px 10px 12px;gap:4px;
     }
-    .mb-nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--ink-soft);padding:6px 0;border-radius:12px}
-    .mb-nav button .ico{font-size:19px}
-    .mb-nav button.active{color:var(--primary-deep);background:var(--primary-soft)}
-    .toast-wrap{bottom:86px}
+    .mnav button{
+      flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;
+      font-size:10px;color:var(--ink-soft);padding:6px 0;border-radius:14px;
+    }
+    .mnav button .i{font-size:17px;line-height:1}
+    .mnav button.active{color:var(--pink-deep);background:#FFF2F5}
+    .toasts{bottom:88px}
+    .toast{font-size:12px;padding:9px 16px}
   }
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="sidebar">
+
+<div class="deco" aria-hidden="true">
+  <div class="blob" style="width:260px;height:260px;background:#FFD9E3;left:-70px;top:120px"></div>
+  <div class="blob" style="width:220px;height:220px;background:#FFE7D3;right:-60px;top:340px"></div>
+  <div class="blob" style="width:240px;height:240px;background:#DFF4EA;left:38%;bottom:-120px"></div>
+</div>
+
+<div class="shell">
+  <header class="topbar">
     <div class="brand">
-      <div class="brand-cat">🐱</div>
-      <div class="brand-text"><strong>小猫日记本</strong><span>Cat Diary</span></div>
+      <div class="brand-ava">
+        <svg viewBox="0 0 64 64" fill="none"><use href="#cat-face"/></svg>
+      </div>
+      <div class="brand-txt"><strong>小猫日记</strong><span>Cat Diary</span></div>
     </div>
     <nav class="nav" id="nav"></nav>
-    <div class="side-card">
-      <b>🔒 数据只属于你</b>
-      所有日记都保存在这台设备的浏览器里，不上传、不联网、不会被同步。
+    <div class="top-right">
+      <button class="icon-btn" id="btnSearch" title="搜索日记" aria-label="搜索日记">🔍</button>
+      <button class="icon-btn" data-go="settings" title="设置" aria-label="设置">⚙️</button>
     </div>
-  </aside>
+  </header>
 
-  <main class="main">
-    <!-- 首页 -->
-    <section class="view active" id="view-home">
-      <div class="hero">
-        <h2 id="greet">今天也和猫咪说说话吧</h2>
-        <p id="greetSub">哪怕只有一句话，也是留给未来自己的一小块记忆。</p>
-        <button class="btn btn-primary" data-go="editor">✎ 写今天的日记</button>
-      </div>
-      <div class="stats" id="stats"></div>
-      <div class="grid-2">
-        <div class="card">
-          <div class="sec-title"><h3>最近的日记</h3><button class="link" data-go="list">查看全部 →</button></div>
-          <div class="mini-list" id="recent"></div>
+  <!-- ===== 首页 ===== -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <div class="hero-copy">
+        <span class="hero-badge">🐾 <span id="heroTip">今天也要好好记录</span></span>
+        <h1>小猫<em>日记</em></h1>
+        <p id="heroSub">记录今天的心情与小事，交给云朵上的小猫保管。</p>
+        <div class="hero-actions">
+          <button class="btn btn-main" data-go="editor">✎ 写日记</button>
+          <button class="btn btn-soft" data-go="list">查看全部</button>
         </div>
-        <div class="card">
-          <div class="sec-title"><h3>心情分布</h3></div>
+      </div>
+      <div class="hero-art">
+        <svg class="cat-scene" viewBox="0 0 340 250" fill="none" role="img" aria-label="云朵上的小猫">
+          <defs>
+            <filter id="sof" x="-30%" y="-30%" width="160%" height="180%">
+              <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#F0C6D0" flood-opacity=".38"/>
+            </filter>
+            <linearGradient id="furG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FFF8F0"/><stop offset="1" stop-color="#FBEADD"/>
+            </linearGradient>
+            <linearGradient id="stripeG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#F0C49F"/><stop offset="1" stop-color="#E8B58C"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="170" cy="212" rx="118" ry="14" fill="#F7DDE4" opacity=".55"/>
+          <!-- 云朵 -->
+          <g filter="url(#sof)">
+            <circle cx="108" cy="176" r="38" fill="#fff"/>
+            <circle cx="160" cy="164" r="48" fill="#fff"/>
+            <circle cx="214" cy="178" r="36" fill="#fff"/>
+            <rect x="74" y="172" width="194" height="42" rx="21" fill="#fff"/>
+          </g>
+          <!-- 尾巴 -->
+          <path d="M232 154c26-4 34-26 22-40" stroke="url(#stripeG)" stroke-width="11" stroke-linecap="round" fill="none"/>
+          <!-- 身体 -->
+          <ellipse cx="168" cy="158" rx="66" ry="36" fill="url(#furG)"/>
+          <path d="M132 136c10 4 12 10 10 16M160 130c10 4 12 10 10 16M190 134c10 4 12 10 10 16" stroke="url(#stripeG)" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/>
+          <!-- 前爪 -->
+          <ellipse cx="140" cy="182" rx="17" ry="10" fill="#FFF9F2"/>
+          <ellipse cx="196" cy="182" rx="17" ry="10" fill="#FFF9F2"/>
+          <path d="M135 181h0M145 181h0M191 181h0M201 181h0" stroke="#EBD3C4" stroke-width="2" stroke-linecap="round"/>
+          <!-- 头 -->
+          <g>
+            <path d="M104 112 L94 74 L132 92 Z" fill="url(#furG)" stroke="#FFF9F2" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M186 112 L196 74 L158 92 Z" fill="url(#furG)" stroke="#FFF9F2" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M107 104 L101 83 L123 94 Z" fill="#FFD3DE"/>
+            <path d="M183 104 L189 83 L167 94 Z" fill="#FFD3DE"/>
+            <ellipse cx="145" cy="122" rx="46" ry="41" fill="url(#furG)"/>
+            <!-- 额头花纹 -->
+            <path d="M132 88c3 5 3 9 1 12M145 84c3 5 3 9 1 12M158 88c3 5 3 9 1 12" stroke="#F0C49F" stroke-width="4" stroke-linecap="round" opacity=".9"/>
+            <!-- 眼睛 -->
+            <ellipse cx="128" cy="120" rx="5.4" ry="6.4" fill="#4C3A36"/>
+            <ellipse cx="162" cy="120" rx="5.4" ry="6.4" fill="#4C3A36"/>
+            <circle cx="130" cy="117.6" r="1.9" fill="#fff"/>
+            <circle cx="164" cy="117.6" r="1.9" fill="#fff"/>
+            <!-- 腮红 -->
+            <ellipse cx="112" cy="134" rx="9" ry="5.6" fill="#FFC0CE" opacity=".85"/>
+            <ellipse cx="178" cy="134" rx="9" ry="5.6" fill="#FFC0CE" opacity=".85"/>
+            <!-- 鼻嘴 -->
+            <path d="M142 132l3.2 3h-6.4z" fill="#F09BB0"/>
+            <path d="M138 138c2 3 6 3 8 0M146 138c2 3 6 3 8 0" stroke="#D98F9F" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <!-- 胡须 -->
+            <path d="M104 126l-14-4M104 133l-15 3M186 126l14-4M186 133l15 3" stroke="#E7C6B6" stroke-width="2" stroke-linecap="round"/>
+          </g>
+          <!-- 星光 -->
+          <path d="M262 104l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#FFD9A8"/>
+          <path d="M74 132l2.4 5.6 5.6 2.4-5.6 2.4-2.4 5.6-2.4-5.6-5.6-2.4 5.6-2.4z" fill="#FFC9D8"/>
+          <circle cx="286" cy="176" r="4" fill="#CBEADF"/>
+          <circle cx="62" cy="182" r="3" fill="#FFD3DE"/>
+        </svg>
+      </div>
+      <aside class="peek">
+        <div class="peek-head">
+          <b>🐱 查看日记</b>
+          <button class="peek-x" id="peekClose" aria-label="收起">×</button>
+        </div>
+        <div class="peek-list" id="peekList"></div>
+      </aside>
+    </div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="grid-home">
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="ico">🌸</span>今日心情</h3>
+          <button class="link" data-go="list">全部日记 →</button>
+        </div>
+        <div class="mood-body">
+          <div class="mood-orb" id="moodOrb"><span>🐾</span><small id="moodOrbLabel">还没记录</small></div>
           <div class="mood-bars" id="moodBars"></div>
         </div>
       </div>
-    </section>
 
-    <!-- 列表 -->
-    <section class="view" id="view-list">
-      <div class="page-head">
-        <div><h1>日记列表</h1><p id="listCount">共 0 篇</p></div>
-        <button class="btn btn-primary btn-sm" data-go="editor">✎ 写一篇</button>
-      </div>
-      <div class="toolbar">
-        <div class="search">
-          <span class="mag">🔍</span>
-          <input type="text" id="q" placeholder="搜索标题、内容或标签…">
+      <div class="card">
+        <div class="card-head">
+          <h3><span class="ico">🗓</span>日记日历</h3>
+          <div class="cal-head">
+            <span class="cal-month" id="calMonth"></span>
+            <div class="cal-nav">
+              <button id="calPrev" aria-label="上个月">‹</button>
+              <button id="calNext" aria-label="下个月">›</button>
+            </div>
+          </div>
         </div>
-        <select class="sort" id="sort">
-          <option value="date-desc">日期 · 最新在前</option>
-          <option value="date-asc">日期 · 最早在前</option>
-          <option value="updated">最近编辑</option>
-        </select>
-      </div>
-      <div class="chips" id="moodFilter"></div>
-      <div class="entries" id="entries"></div>
-    </section>
-
-    <!-- 详情 -->
-    <section class="view" id="view-detail">
-      <div class="page-head">
-        <button class="btn btn-ghost btn-sm" id="backFromDetail">← 返回列表</button>
-        <div style="display:flex;gap:10px">
-          <button class="btn btn-ghost btn-sm" id="editEntry">✎ 编辑</button>
-          <button class="btn btn-danger btn-sm" id="delEntry">🗑 删除</button>
+        <div class="cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span><i></i>有日记</span>
+          <span><i style="background:#A8DCC9"></i>心情越好颜色越暖</span>
         </div>
       </div>
-      <article class="card">
-        <div class="detail-head">
-          <div style="min-width:0;flex:1">
+    </div>
+
+    <div class="card recent">
+      <div class="card-head">
+        <h3><span class="ico">📖</span>最近日记</h3>
+        <button class="link" data-go="list">查看全部 →</button>
+      </div>
+      <div class="recent-list" id="recent"></div>
+    </div>
+  </section>
+
+  <!-- ===== 列表 ===== -->
+  <section class="view" id="view-list">
+    <div class="page-top">
+      <div>
+        <h2>我的日记</h2>
+        <p id="listCount">共 0 篇</p>
+      </div>
+      <button class="btn btn-main btn-sm" data-go="editor">✎ 写日记</button>
+    </div>
+    <div class="toolbar">
+      <div class="search">
+        <span class="mag">🔍</span>
+        <input type="text" id="q" placeholder="搜索标题、正文或标签…" aria-label="搜索日记">
+      </div>
+      <select class="sort" id="sort" aria-label="排序方式">
+        <option value="date-desc">日期 · 最新在前</option>
+        <option value="date-asc">日期 · 最早在前</option>
+        <option value="updated">最近编辑</option>
+      </select>
+    </div>
+    <div class="chips" id="moodFilter"></div>
+    <div class="entries" id="entries"></div>
+  </section>
+
+  <!-- ===== 详情 ===== -->
+  <section class="view" id="view-detail">
+    <div class="detail-wrap">
+      <div class="page-top">
+        <button class="btn btn-line btn-sm" id="backFromDetail">← 返回</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-soft btn-sm" id="editEntry">✎ 编辑</button>
+          <button class="btn btn-danger btn-sm" id="delEntry">删除</button>
+        </div>
+      </div>
+      <article class="detail-card">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:14px">
+          <div style="min-width:0">
             <div class="detail-meta" id="detailMeta"></div>
             <h2 class="detail-title" id="detailTitle"></h2>
           </div>
-          <div style="font-size:40px;line-height:1" id="detailEmo"></div>
+          <div style="font-size:44px;line-height:1.1" id="detailEmo">🐱</div>
         </div>
         <div class="detail-body" id="detailBody"></div>
-        <div class="tags" id="detailTags" style="margin-top:20px"></div>
+        <div class="tags" id="detailTags" style="margin-top:18px"></div>
         <div class="detail-foot" id="detailFoot"></div>
       </article>
-    </section>
+    </div>
+  </section>
 
-    <!-- 编辑器 -->
-    <section class="view" id="view-editor">
-      <div class="page-head">
-        <div><h1 id="editorTitle">写日记</h1><p class="hint">保存后会立刻写入这台设备的本地存储。</p></div>
-        <button class="btn btn-ghost btn-sm" data-go="home">取消</button>
+  <!-- ===== 编辑器 ===== -->
+  <section class="view" id="view-editor">
+    <div class="editor-wrap">
+      <div class="page-top">
+        <div>
+          <h2 id="editorTitle">写日记</h2>
+          <p>保存后会立刻存到这台设备的浏览器里，不会上传到任何服务器。</p>
+        </div>
+        <button class="btn btn-line btn-sm" data-go="home">取消</button>
       </div>
-      <form class="card form" id="entryForm">
+      <form class="form-card" id="entryForm">
         <div class="field">
           <label for="fTitle">标题</label>
-          <input type="text" id="fTitle" maxlength="80" placeholder="给今天起个名字，例如：一只晒太阳的猫">
+          <input type="text" id="fTitle" maxlength="80" placeholder="给今天起个名字，比如：一只晒太阳的猫">
         </div>
-        <div class="row">
+        <div class="row3">
           <div class="field">
             <label for="fDate">日期</label>
             <input type="date" id="fDate">
@@ -352,7 +687,7 @@
             </select>
           </div>
           <div class="field">
-            <label for="fTags">标签（用逗号分隔）</label>
+            <label for="fTags">标签（逗号分隔）</label>
             <input type="text" id="fTags" placeholder="工作, 家人, 小确幸">
           </div>
         </div>
@@ -361,37 +696,41 @@
           <div class="picker" id="moodPicker"></div>
         </div>
         <div class="field">
-          <label for="fContent">正文</label>
+          <label for="fContent">正文 <b>*</b></label>
           <textarea id="fContent" placeholder="今天发生了什么？猫咪在想什么？&#10;&#10;不用写得漂亮，写下来就好。"></textarea>
           <div class="counter" id="counter">0 字</div>
         </div>
-        <div class="form-actions">
-          <button type="button" class="btn btn-ghost" data-go="home">取消</button>
-          <button type="submit" class="btn btn-primary">💾 保存日记</button>
+        <div class="form-acts">
+          <button type="button" class="btn btn-line" data-go="home">取消</button>
+          <button type="submit" class="btn btn-main">🐾 保存日记</button>
         </div>
       </form>
-    </section>
+    </div>
+  </section>
 
-    <!-- 设置 -->
-    <section class="view" id="view-settings">
-      <div class="page-head"><div><h1>设置</h1><p>管理这台设备上的日记数据。</p></div></div>
+  <!-- ===== 设置 ===== -->
+  <section class="view" id="view-settings">
+    <div class="set-wrap">
+      <div class="page-top">
+        <div><h2>设置</h2><p>管理这台设备上的日记数据。</p></div>
+      </div>
       <div class="card">
         <div class="set-item">
           <div class="info"><b>数据概览</b><span id="dataSummary">—</span></div>
-          <div style="font-size:26px">📦</div>
+          <div style="font-size:24px">📦</div>
         </div>
         <div class="set-item">
-          <div class="info"><b>导出备份</b><span>把所有日记导出为 JSON 文件，换设备时用得上。</span></div>
-          <button class="btn btn-ghost btn-sm" id="exportBtn">导出 JSON</button>
+          <div class="info"><b>导出备份</b><span>导出为 JSON 文件，换设备时用得上。</span></div>
+          <button class="btn btn-soft btn-sm" id="exportBtn">导出 JSON</button>
         </div>
         <div class="set-item">
-          <div class="info"><b>导入备份</b><span>从之前导出的 JSON 文件恢复（会合并到现有日记）。</span></div>
-          <button class="btn btn-ghost btn-sm" id="importBtn">选择文件</button>
+          <div class="info"><b>导入备份</b><span>从之前导出的 JSON 恢复，会合并到现有日记。</span></div>
+          <button class="btn btn-soft btn-sm" id="importBtn">选择文件</button>
           <input type="file" id="importFile" accept="application/json,.json" hidden>
         </div>
         <div class="set-item">
-          <div class="info"><b>写作偏好</b><span>切换正文字号，让眼睛更舒服。</span></div>
-          <select class="sort" id="fontSize">
+          <div class="info"><b>阅读字号</b><span>调整正文显示大小。</span></div>
+          <select class="sort" id="fontSize" aria-label="正文字号">
             <option value="15">标准</option>
             <option value="16">较大</option>
             <option value="18">很大</option>
@@ -399,75 +738,100 @@
         </div>
         <div class="danger-zone">
           <div class="set-item">
-            <div class="info"><b>清空全部日记</b><span>不可撤销，请先导出备份。</span></div>
+            <div class="info"><b>清空全部日记</b><span>不可撤销，建议先导出备份。</span></div>
             <button class="btn btn-danger btn-sm" id="clearBtn">清空数据</button>
           </div>
         </div>
       </div>
-      <p class="hint" style="text-align:center">小猫日记本 · 纯静态单文件应用 · 数据保存在 localStorage</p>
-    </section>
-  </main>
+      <p style="text-align:center;font-size:11.5px;color:var(--ink-soft);margin-top:18px">
+        小猫日记 · 纯静态单文件应用 · 数据保存在浏览器 localStorage
+      </p>
+    </div>
+  </section>
 </div>
 
-<nav class="mb-nav" id="mbNav"></nav>
-<div class="toast-wrap" id="toasts"></div>
+<nav class="mnav" id="mnav"></nav>
+<div class="toasts" id="toasts"></div>
 <div class="overlay" id="overlay">
   <div class="modal">
     <h3 id="mTitle">确认操作</h3>
     <p id="mText"></p>
     <div class="acts">
-      <button class="btn btn-ghost btn-sm" id="mCancel">取消</button>
+      <button class="btn btn-line btn-sm" id="mCancel">取消</button>
       <button class="btn btn-danger btn-sm" id="mOk">确认</button>
     </div>
   </div>
 </div>
 
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cat-face" viewBox="0 0 64 64">
+    <g>
+      <path d="M13 26 L10 9 L25 17 Z" fill="#FFF7EF" stroke="#F3C9A8" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M51 26 L54 9 L39 17 Z" fill="#FFF7EF" stroke="#F3C9A8" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M14.5 23 L12.6 13 L22 18.4 Z" fill="#FFD3DE"/>
+      <path d="M49.5 23 L51.4 13 L42 18.4 Z" fill="#FFD3DE"/>
+      <ellipse cx="32" cy="34" rx="21" ry="19" fill="#FFF9F2" stroke="#F3C9A8" stroke-width="2"/>
+      <path d="M26 17c1.6 2.4 1.6 4.4.6 6M32 15.6c1.6 2.4 1.6 4.4.6 6M38 17c1.6 2.4 1.6 4.4.6 6" stroke="#F0C49F" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="24" cy="33" rx="2.6" ry="3.1" fill="#4C3A36"/>
+      <ellipse cx="40" cy="33" rx="2.6" ry="3.1" fill="#4C3A36"/>
+      <circle cx="25" cy="31.6" r=".9" fill="#fff"/>
+      <circle cx="41" cy="31.6" r=".9" fill="#fff"/>
+      <ellipse cx="17.5" cy="40" rx="4.2" ry="2.6" fill="#FFC0CE" opacity=".9"/>
+      <ellipse cx="46.5" cy="40" rx="4.2" ry="2.6" fill="#FFC0CE" opacity=".9"/>
+      <path d="M32 39.5l1.7 1.6h-3.4z" fill="#F09BB0"/>
+      <path d="M29.2 43c1 1.5 2.8 1.5 3.8 0M33 43c1 1.5 2.8 1.5 3.8 0" stroke="#D98F9F" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+    </g>
+  </symbol>
+</svg>
+
 <script>
 (function(){
   "use strict";
 
-  /* ================= 常量 ================= */
   var KEY_ENTRIES = "cat-diary:entries:v1";
   var KEY_SETTINGS = "cat-diary:settings:v1";
 
   var MOODS = [
-    { key: "happy",   emoji: "😺", label: "开心" },
-    { key: "sweet",   emoji: "😽", label: "甜蜜" },
-    { key: "calm",    emoji: "😌", label: "平静" },
-    { key: "think",   emoji: "🤔", label: "思考" },
-    { key: "tired",   emoji: "😴", label: "疲惫" },
-    { key: "sad",     emoji: "😿", label: "难过" },
-    { key: "angry",   emoji: "😾", label: "生气" }
+    { key: "happy", emoji: "😺", label: "开心" },
+    { key: "sweet", emoji: "😽", label: "甜蜜" },
+    { key: "calm",  emoji: "😌", label: "平静" },
+    { key: "think", emoji: "🤔", label: "思考" },
+    { key: "tired", emoji: "😴", label: "疲惫" },
+    { key: "sad",   emoji: "😿", label: "难过" },
+    { key: "angry", emoji: "😾", label: "生气" }
   ];
   var NAV = [
     { view: "home",     icon: "🏠", label: "首页" },
-    { view: "list",     icon: "📖", label: "日记列表" },
     { view: "editor",   icon: "✎",  label: "写日记" },
+    { view: "list",     icon: "📖", label: "我的日记" },
     { view: "settings", icon: "⚙️", label: "设置" }
   ];
+  var WEEK = ["一","二","三","四","五","六","日"];
 
-  /* ================= 状态 ================= */
   var entries = [];
   var settings = { fontSize: 15 };
-  var state = { view: "home", editingId: null, detailId: null, q: "", mood: "all", sort: "date-desc" };
+  var state = {
+    view: "home", editingId: null, detailId: null,
+    q: "", mood: "all", sort: "date-desc",
+    calYear: new Date().getFullYear(), calMonth: new Date().getMonth()
+  };
   var draftMood = "happy";
+  var peekOpen = true;
 
-  /* ================= 工具 ================= */
+  /* ---------- 工具 ---------- */
   function $(id){ return document.getElementById(id); }
   function esc(s){
     return String(s == null ? "" : s)
       .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
       .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
-  function uid(){
-    return "e" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-  }
+  function uid(){ return "e" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+  function pad(n){ return String(n).padStart(2,"0"); }
   function todayStr(){
     var d = new Date();
-    var m = String(d.getMonth()+1).padStart(2,"0");
-    var day = String(d.getDate()).padStart(2,"0");
-    return d.getFullYear() + "-" + m + "-" + day;
+    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
   }
+  function ymd(d){ return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate()); }
   function moodOf(key){
     for(var i=0;i<MOODS.length;i++){ if(MOODS[i].key===key) return MOODS[i]; }
     return MOODS[0];
@@ -480,14 +844,19 @@
     var wd = ["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
     return p[0] + "年" + Number(p[1]) + "月" + Number(p[2]) + "日 · " + wd;
   }
+  function shortDate(s){
+    if(!s) return "";
+    var p = String(s).split("-");
+    return p.length === 3 ? (p[0] + "." + p[1] + "." + p[2]) : s;
+  }
   function relDay(s){
     if(!s) return "";
     var t = todayStr();
     if(s === t) return "今天";
     var y = new Date(); y.setDate(y.getDate()-1);
-    var ys = y.getFullYear() + "-" + String(y.getMonth()+1).padStart(2,"0") + "-" + String(y.getDate()).padStart(2,"0");
-    if(s === ys) return "昨天";
-    return s;
+    if(s === ymd(y)) return "昨天";
+    var p = String(s).split("-");
+    return p.length === 3 ? (Number(p[1]) + "月" + Number(p[2]) + "日") : s;
   }
   function toast(msg){
     var wrap = $("toasts");
@@ -496,19 +865,20 @@
     el.textContent = msg;
     wrap.appendChild(el);
     setTimeout(function(){
-      el.style.transition = "opacity .25s, transform .25s";
+      el.style.transition = "opacity .3s, transform .3s";
       el.style.opacity = "0";
       el.style.transform = "translateY(8px)";
-      setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 260);
-    }, 2100);
+      setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 300);
+    }, 2000);
   }
 
-  /* ================= 存储 ================= */
+  /* ---------- 存储 ---------- */
   function load(){
     try{
       var raw = localStorage.getItem(KEY_ENTRIES);
       entries = raw ? JSON.parse(raw) : [];
       if(!Array.isArray(entries)) entries = [];
+      entries = entries.filter(function(e){ return e && typeof e === "object" && e.id; });
     }catch(e){ entries = []; }
     try{
       var s = localStorage.getItem(KEY_SETTINGS);
@@ -516,60 +886,60 @@
     }catch(e){ settings = { fontSize: 15 }; }
   }
   function save(){
-    try{
-      localStorage.setItem(KEY_ENTRIES, JSON.stringify(entries));
-    }catch(e){
-      toast("保存失败：浏览器存储空间可能已满");
-    }
+    try{ localStorage.setItem(KEY_ENTRIES, JSON.stringify(entries)); }
+    catch(e){ toast("保存失败：浏览器存储空间可能已满"); }
   }
   function saveSettings(){
     try{ localStorage.setItem(KEY_SETTINGS, JSON.stringify(settings)); }catch(e){}
   }
 
-  /* ================= 统计 ================= */
+  /* ---------- 统计 ---------- */
+  function last7(){
+    var out = [];
+    for(var i = 6; i >= 0; i--){
+      var d = new Date(); d.setDate(d.getDate() - i);
+      out.push(ymd(d));
+    }
+    return out;
+  }
   function stats(){
     var total = entries.length;
     var now = new Date();
-    var ym = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0");
+    var ym = now.getFullYear() + "-" + pad(now.getMonth()+1);
     var month = entries.filter(function(e){ return String(e.date||"").indexOf(ym) === 0; }).length;
-
-    var dates = {};
-    entries.forEach(function(e){ if(e.date) dates[e.date] = 1; });
-    var keys = Object.keys(dates).sort();
+    var days = {};
+    entries.forEach(function(e){ if(e.date) days[e.date] = true; });
     var streak = 0;
-    if(keys.length){
-      var set = dates;
-      var d = new Date();
-      var startFromToday = set[todayStr()] ? true : false;
-      if(!startFromToday){
-        d.setDate(d.getDate()-1);
-      }
-      while(true){
-        var k = d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
-        if(set[k]){ streak++; d.setDate(d.getDate()-1); } else { break; }
-      }
-    }
-    var words = entries.reduce(function(n,e){ return n + String(e.content||"").replace(/\s/g,"").length; }, 0);
-
-    return { total: total, month: month, streak: streak, words: words, days: keys.length };
+    var d = new Date();
+    if(!days[todayStr()]) d.setDate(d.getDate() - 1);
+    while(days[ymd(d)]){ streak++; d.setDate(d.getDate() - 1); }
+    var words = entries.reduce(function(n,e){
+      return n + String(e.content||"").replace(/\s/g,"").length;
+    }, 0);
+    var todayCount = entries.filter(function(e){ return e.date === todayStr(); }).length;
+    var happy = entries.filter(function(e){ return e.mood === "happy" || e.mood === "sweet"; }).length;
+    return {
+      total: total, month: month, streak: streak, words: words,
+      days: Object.keys(days).length, todayCount: todayCount, happy: happy, days_map: days
+    };
   }
 
-  /* ================= 渲染：导航 ================= */
+  /* ---------- 导航 ---------- */
   function renderNav(){
-    var nav = $("nav"), mb = $("mbNav");
-    nav.innerHTML = ""; mb.innerHTML = "";
+    var nav = $("nav"), mnav = $("mnav");
+    nav.innerHTML = ""; mnav.innerHTML = "";
     NAV.forEach(function(item){
       var b = document.createElement("button");
       b.className = "nav-btn" + (state.view === item.view ? " active" : "");
-      b.innerHTML = '<span class="ico">' + item.icon + '</span><span>' + item.label + '</span>';
+      b.innerHTML = '<span class="dot">' + item.icon + '</span>' + item.label;
       b.onclick = function(){ go(item.view); };
       nav.appendChild(b);
 
       var m = document.createElement("button");
       m.className = (state.view === item.view ? "active" : "");
-      m.innerHTML = '<span class="ico">' + item.icon + '</span><span>' + item.label + '</span>';
+      m.innerHTML = '<span class="i">' + item.icon + '</span>' + item.label;
       m.onclick = function(){ go(item.view); };
-      mb.appendChild(m);
+      mnav.appendChild(m);
     });
   }
 
@@ -589,86 +959,168 @@
     if(view === "settings") renderSettings();
   }
 
-  /* ================= 渲染：首页 ================= */
+  /* ---------- 首页 ---------- */
+  function sparkHTML(values, labels, tint){
+    var max = Math.max.apply(null, values.concat([1]));
+    var bars = values.map(function(v, i){
+      var h = v ? Math.max(18, Math.round(v / max * 100)) : 10;
+      return '<i class="' + (v ? "on" : "") + '" style="height:' + h + '%"></i>';
+    }).join("");
+    var labs = labels.map(function(l){ return "<span>" + l + "</span>"; }).join("");
+    return '<div class="spark">' + bars + '</div><div class="spark-lab">' + labs + '</div>';
+  }
+
   function renderHome(){
     var s = stats();
     var hour = new Date().getHours();
-    var g = hour < 6 ? "夜深了，猫咪还醒着" : hour < 11 ? "早安，今天想记下什么？" :
-            hour < 14 ? "午后好，晒晒太阳吧" : hour < 19 ? "傍晚了，今天过得怎么样？" : "晚上好，和猫咪说说话吧";
-    $("greet").textContent = g;
+    var tips = hour < 6 ? "夜深了，小猫还醒着" :
+               hour < 11 ? "早安，今天想记下什么？" :
+               hour < 14 ? "午后好，去晒晒太阳吧" :
+               hour < 19 ? "傍晚了，今天过得怎么样？" : "晚上好，和猫咪说说话吧";
+    $("heroTip").textContent = tips;
+    $("heroSub").textContent = s.todayCount
+      ? "今天已经写过 " + s.todayCount + " 篇了，还想补充点什么吗？"
+      : "记录今天的心情与小事，交给云朵上的小猫保管。";
 
-    var wroteToday = entries.some(function(e){ return e.date === todayStr(); });
-    $("greetSub").textContent = wroteToday
-      ? "今天已经写过日记了 🐾 想补充点什么随时可以再写。"
-      : "哪怕只有一句话，也是留给未来自己的一小块记忆。";
+    var days7 = last7();
+    var cnt7 = days7.map(function(d){
+      return entries.filter(function(e){ return e.date === d; }).length;
+    });
+    var happy7 = days7.map(function(d){
+      return entries.filter(function(e){ return e.date === d && (e.mood === "happy" || e.mood === "sweet"); }).length;
+    });
+    var labels = days7.map(function(d){ return Number(d.split("-")[2]) + "日"; });
 
-    $("stats").innerHTML = [
-      { k: "📚 日记总数", v: s.total, u: "篇" },
-      { k: "🗓 本月记录", v: s.month, u: "篇" },
-      { k: "🔥 连续记录", v: s.streak, u: "天" },
-      { k: "✍️ 累计字数", v: s.words, u: "字" }
-    ].map(function(it){
-      return '<div class="stat"><div class="k">' + it.k + '</div><div class="v">' +
-        it.v + '<small>' + it.u + '</small></div></div>';
-    }).join("");
+    $("stats").innerHTML =
+      '<div class="stat pink">' +
+        '<div class="stat-top"><div class="stat-title"><span class="ico">📔</span>今日日记</div>' +
+        '<span class="stat-badge">✓</span></div>' +
+        '<div class="stat-val"><b>' + s.todayCount + '</b><span>篇 · 共 ' + s.total + ' 篇</span></div>' +
+        sparkHTML(cnt7, labels) +
+      '</div>' +
+      '<div class="stat peach">' +
+        '<div class="stat-top"><div class="stat-title"><span class="ico">🌷</span>开心时刻</div>' +
+        '<span class="stat-badge">✓</span></div>' +
+        '<div class="stat-val"><b>' + s.happy + '</b><span>次 · 开心与甜蜜</span></div>' +
+        sparkHTML(happy7, labels) +
+      '</div>' +
+      '<div class="stat mint">' +
+        '<div class="stat-top"><div class="stat-title"><span class="ico">🔥</span>连续记录</div>' +
+        '<span class="stat-badge">✓</span></div>' +
+        '<div class="stat-val"><b>' + s.streak + '</b><span>天 · 累计 ' + s.days + ' 个记录日</span></div>' +
+        sparkHTML(cnt7, labels) +
+      '</div>';
 
-    var recent = entries.slice().sort(function(a,b){
-      return String(b.date).localeCompare(String(a.date)) || (b.createdAt||0)-(a.createdAt||0);
-    }).slice(0,4);
-
-    $("recent").innerHTML = recent.length ? recent.map(function(e){
-      var m = moodOf(e.mood);
-      return '<button class="mini" data-open="' + esc(e.id) + '">' +
-        '<span class="emo">' + m.emoji + '</span>' +
-        '<span class="txt"><span class="ttl">' + esc(e.title || "无标题") + '</span>' +
-        '<span class="sub">' + esc(relDay(e.date)) + ' · ' + esc(m.label) + '</span></span></button>';
-    }).join("") : '<div class="empty"><span class="big">🐾</span>还没有日记，写第一篇吧。</div>';
+    // 今日心情
+    var todayEntries = entries.filter(function(e){ return e.date === todayStr(); });
+    var orbEmo = "🐾", orbLabel = "还没记录";
+    if(todayEntries.length){
+      var last = todayEntries[todayEntries.length-1];
+      var m = moodOf(last.mood);
+      orbEmo = m.emoji; orbLabel = m.label;
+    }else if(entries.length){
+      var sorted = entries.slice().sort(function(a,b){ return String(b.date).localeCompare(String(a.date)); });
+      var mm = moodOf(sorted[0].mood);
+      orbEmo = mm.emoji; orbLabel = "上次 " + mm.label;
+    }
+    $("moodOrb").innerHTML = '<span>' + orbEmo + '</span><small>' + orbLabel + '</small>';
 
     var counts = {};
-    entries.forEach(function(e){ counts[e.mood] = (counts[e.mood]||0)+1; });
+    entries.forEach(function(e){ counts[e.mood] = (counts[e.mood]||0) + 1; });
     var max = 1;
     MOODS.forEach(function(m){ if((counts[m.key]||0) > max) max = counts[m.key]; });
     $("moodBars").innerHTML = MOODS.map(function(m){
       var c = counts[m.key] || 0;
-      var pct = Math.round(c / max * 100);
-      return '<div class="mood-row"><span class="emo">' + m.emoji + '</span>' +
-        '<span class="lbl">' + m.label + '</span>' +
-        '<span class="bar"><i style="width:' + (c ? Math.max(pct,6) : 0) + '%"></i></span>' +
-        '<span class="num">' + c + '</span></div>';
+      var w = c ? Math.max(6, Math.round(c / max * 100)) : 0;
+      return '<div class="mood-row"><span class="e">' + m.emoji + '</span>' +
+        '<span class="n">' + m.label + '</span>' +
+        '<span class="track"><i style="width:' + w + '%"></i></span>' +
+        '<span class="c">' + c + '</span></div>';
     }).join("");
+
+    renderCalendar();
+
+    // 最近日记
+    var recent = entries.slice().sort(function(a,b){
+      return String(b.date).localeCompare(String(a.date)) || (b.createdAt||0)-(a.createdAt||0);
+    }).slice(0,3);
+    $("recent").innerHTML = recent.length ? recent.map(function(e){
+      return miniHTML(e);
+    }).join("") : '<div class="empty"><span class="big">🐾</span>还没有日记，写第一篇吧。</div>';
+
+    // 悬浮列表
+    var peek = entries.slice().sort(function(a,b){
+      return String(b.date).localeCompare(String(a.date)) || (b.createdAt||0)-(a.createdAt||0);
+    }).slice(0,4);
+    var peekWrap = document.querySelector(".peek");
+    if(peekWrap) peekWrap.style.display = peekOpen ? "" : "none";
+    $("peekList").innerHTML = peek.length ? peek.map(function(e){
+      var m = moodOf(e.mood);
+      return '<button class="peek-item" data-open="' + esc(e.id) + '">' +
+        '<span class="peek-emo">' + m.emoji + '</span>' +
+        '<span class="peek-txt"><b>' + esc(e.title || "无标题") + '</b>' +
+        '<span>' + esc(relDay(e.date)) + ' · ' + esc(m.label) + '</span></span></button>';
+    }).join("") : '<div class="peek-empty">还没有日记 🐱</div>';
   }
 
-  /* ================= 渲染：列表 ================= */
+  function miniHTML(e){
+    var m = moodOf(e.mood);
+    var excerpt = String(e.content||"").replace(/\s+/g," ").slice(0,42);
+    return '<button class="mini" data-open="' + esc(e.id) + '">' +
+      '<span class="e">' + m.emoji + '</span>' +
+      '<span class="t"><b>' + esc(e.title || "无标题") + '</b>' +
+      '<span>' + esc(relDay(e.date)) + ' · ' + esc(m.label) + (excerpt ? ' · ' + esc(excerpt) : '') + '</span></span>' +
+      '<span class="arrow">›</span></button>';
+  }
+
+  /* ---------- 日历 ---------- */
+  function renderCalendar(){
+    var y = state.calYear, mo = state.calMonth;
+    $("calMonth").textContent = y + " 年 " + (mo+1) + " 月";
+    var first = new Date(y, mo, 1);
+    var startIdx = (first.getDay() + 6) % 7; // 周一为第一列
+    var daysInMonth = new Date(y, mo+1, 0).getDate();
+    var map = {};
+    entries.forEach(function(e){ if(e.date) map[e.date] = e.mood || "happy"; });
+
+    var html = "";
+    for(var i = 0; i < startIdx; i++) html += '<div class="cal-cell empty"></div>';
+    for(var d = 1; d <= daysInMonth; d++){
+      var key = y + "-" + pad(mo+1) + "-" + pad(d);
+      var has = map[key];
+      var cls = "cal-cell" + (has ? " has m-" + has : "") + (key === todayStr() ? " today" : "");
+      var label = has ? (moodOf(has).label + " · " + d + "日") : (d + "日");
+      html += '<button class="' + cls + '" data-day="' + key + '" title="' + esc(label) + '">' + d + '</button>';
+    }
+    $("calGrid").innerHTML = html;
+  }
+
+  /* ---------- 列表 ---------- */
   function currentList(){
     var q = state.q.trim().toLowerCase();
-    var list = entries.filter(function(e){
+    return entries.filter(function(e){
       if(state.mood !== "all" && e.mood !== state.mood) return false;
       if(!q) return true;
       var hay = [e.title, e.content, (e.tags||[]).join(" ")].join(" ").toLowerCase();
       return hay.indexOf(q) !== -1;
+    }).sort(function(a,b){
+      if(state.sort === "date-asc") return String(a.date).localeCompare(String(b.date)) || (a.createdAt||0)-(b.createdAt||0);
+      if(state.sort === "updated") return (b.updatedAt||0)-(a.updatedAt||0);
+      return String(b.date).localeCompare(String(a.date)) || (b.createdAt||0)-(a.createdAt||0);
     });
-    if(state.sort === "date-desc"){
-      list.sort(function(a,b){ return String(b.date).localeCompare(String(a.date)) || (b.createdAt||0)-(a.createdAt||0); });
-    }else if(state.sort === "date-asc"){
-      list.sort(function(a,b){ return String(a.date).localeCompare(String(b.date)) || (a.createdAt||0)-(b.createdAt||0); });
-    }else{
-      list.sort(function(a,b){ return (b.updatedAt||0)-(a.updatedAt||0); });
-    }
-    return list;
   }
 
   function renderList(){
-    var chips = $("moodFilter");
-    var html = '<button class="chip' + (state.mood === "all" ? " on" : "") + '" data-mood="all">全部</button>';
+    var chips = '<button class="chip' + (state.mood === "all" ? " on" : "") + '" data-mood="all">全部</button>';
     MOODS.forEach(function(m){
-      html += '<button class="chip' + (state.mood === m.key ? " on" : "") + '" data-mood="' + m.key + '">' +
+      chips += '<button class="chip' + (state.mood === m.key ? " on" : "") + '" data-mood="' + m.key + '">' +
         m.emoji + " " + m.label + '</button>';
     });
-    chips.innerHTML = html;
+    $("moodFilter").innerHTML = chips;
 
     var list = currentList();
     $("listCount").textContent = "共 " + list.length + " 篇" +
-      (entries.length !== list.length ? "（全部 " + entries.length + " 篇）" : "");
+      (list.length !== entries.length ? "（全部 " + entries.length + " 篇）" : "");
 
     if(!list.length){
       $("entries").innerHTML = '<div class="empty" style="grid-column:1/-1"><span class="big">' +
@@ -680,23 +1132,17 @@
     $("entries").innerHTML = list.map(function(e){
       var m = moodOf(e.mood);
       var tags = (e.tags||[]).slice(0,3).map(function(t){ return '<span class="tag">#' + esc(t) + '</span>'; }).join("");
-      var excerpt = String(e.content || "").slice(0, 160);
+      var ex = String(e.content||"").replace(/\s+/g," ").slice(0,120);
       return '<article class="entry" data-open="' + esc(e.id) + '">' +
-        '<div class="top"><span class="emo">' + m.emoji + '</span>' +
+        '<div class="entry-top"><span class="emo">' + m.emoji + '</span>' +
         '<span class="date">' + esc(shortDate(e.date)) + '</span></div>' +
         '<h4>' + esc(e.title || "无标题") + '</h4>' +
-        '<div class="excerpt">' + esc(excerpt) + '</div>' +
+        '<div class="ex">' + esc(ex) + '</div>' +
         '<div class="tags">' + tags + '</div></article>';
     }).join("");
   }
-  function shortDate(s){
-    if(!s) return "";
-    var p = String(s).split("-");
-    if(p.length !== 3) return s;
-    return p[0] + "." + p[1] + "." + p[2];
-  }
 
-  /* ================= 渲染：详情 ================= */
+  /* ---------- 详情 ---------- */
   function openDetail(id){
     var e = entries.find(function(x){ return x.id === id; });
     if(!e){ toast("这篇日记不存在了"); return; }
@@ -706,16 +1152,23 @@
     $("detailTitle").textContent = e.title || "无标题";
     $("detailMeta").innerHTML =
       '<span class="pill">' + esc(fmtDate(e.date)) + '</span>' +
-      '<span class="pill">' + esc(m.emoji + " " + m.label) + '</span>' +
+      '<span class="pill mint">' + esc(m.emoji + " " + m.label) + '</span>' +
       (e.weather ? '<span class="pill">' + esc(e.weather) + '</span>' : "");
     $("detailBody").textContent = e.content || "（这篇没有正文）";
+    $("detailBody").style.fontSize = (settings.fontSize || 15) + "px";
     $("detailTags").innerHTML = (e.tags||[]).map(function(t){ return '<span class="tag">#' + esc(t) + '</span>'; }).join("");
     $("detailFoot").textContent = "写于 " + new Date(e.createdAt || Date.now()).toLocaleString("zh-CN") +
       (e.updatedAt && e.updatedAt !== e.createdAt ? " · 最后修改 " + new Date(e.updatedAt).toLocaleString("zh-CN") : "");
     go("detail");
   }
 
-  /* ================= 编辑器 ================= */
+  /* ---------- 编辑器 ---------- */
+  function renderMoodPicker(){
+    $("moodPicker").innerHTML = MOODS.map(function(m){
+      return '<button type="button" class="pick' + (draftMood === m.key ? " on" : "") +
+        '" data-pick="' + m.key + '" title="' + m.label + '">' + m.emoji + '</button>';
+    }).join("");
+  }
   function resetForm(){
     $("fTitle").value = "";
     $("fContent").value = "";
@@ -726,12 +1179,6 @@
     $("editorTitle").textContent = "写日记";
     $("counter").textContent = "0 字";
     renderMoodPicker();
-  }
-  function renderMoodPicker(){
-    $("moodPicker").innerHTML = MOODS.map(function(m){
-      return '<button type="button" class="pick' + (draftMood === m.key ? " on" : "") +
-        '" data-pick="' + m.key + '" title="' + m.label + '">' + m.emoji + '</button>';
-    }).join("");
   }
   function fillForm(e){
     $("fTitle").value = e.title || "";
@@ -753,13 +1200,15 @@
 
     var tags = $("fTags").value.split(/[,，、\s]+/).map(function(t){ return t.trim(); })
       .filter(function(t){ return t && t.charAt(0) !== "#"; });
+    tags = Array.from(new Set(tags)).slice(0, 8);
+
     var payload = {
       title: title || "无标题",
       content: content,
       date: $("fDate").value || todayStr(),
       weather: $("fWeather").value,
       mood: draftMood,
-      tags: Array.from(new Set(tags)).slice(0, 8),
+      tags: tags,
       updatedAt: Date.now()
     };
 
@@ -768,13 +1217,14 @@
       if(i > -1){
         entries[i] = Object.assign({}, entries[i], payload);
         save();
-        toast("已保存修改 ✓");
         var id = entries[i].id;
         state.editingId = null;
+        toast("已保存修改 ✓");
         openDetail(id);
         return;
       }
     }
+
     payload.id = uid();
     payload.createdAt = Date.now();
     entries.push(payload);
@@ -784,28 +1234,19 @@
     openDetail(payload.id);
   }
 
-  /* ================= 设置 ================= */
+  /* ---------- 设置 ---------- */
   function renderSettings(){
     var s = stats();
     var bytes = 0;
     try{ bytes = new Blob([JSON.stringify(entries)]).size; }catch(e){}
-    $("dataSummary").textContent = s.total + " 篇日记 · " + s.days + " 个记录日 · 约 " +
+    $("dataSummary").textContent = s.total + " 篇日记 · " + s.days + " 个记录日 · " +
       (bytes < 1024 ? bytes + " B" : (bytes/1024).toFixed(1) + " KB");
     $("fontSize").value = String(settings.fontSize || 15);
-    document.documentElement.style.setProperty("--reading", (settings.fontSize||15) + "px");
-    document.querySelectorAll(".detail-body").forEach(function(el){
-      el.style.fontSize = (settings.fontSize || 15) + "px";
-    });
   }
 
   function exportJSON(){
     if(!entries.length){ toast("还没有可导出的日记"); return; }
-    var data = {
-      app: "cat-diary",
-      version: 1,
-      exportedAt: new Date().toISOString(),
-      entries: entries
-    };
+    var data = { app: "cat-diary", version: 1, exportedAt: new Date().toISOString(), entries: entries };
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
@@ -824,9 +1265,9 @@
       try{
         var parsed = JSON.parse(String(reader.result));
         var incoming = Array.isArray(parsed) ? parsed : (parsed.entries || []);
-        if(!Array.isArray(incoming)) throw new Error("格式不正确");
-        var existing = {};
-        entries.forEach(function(e){ existing[e.id] = true; });
+        if(!Array.isArray(incoming)) throw new Error("bad");
+        var seen = {};
+        entries.forEach(function(e){ seen[e.id] = true; });
         var added = 0;
         incoming.forEach(function(raw){
           if(!raw || typeof raw !== "object") return;
@@ -836,13 +1277,13 @@
             content: raw.content || "",
             date: raw.date || todayStr(),
             weather: raw.weather || "",
-            mood: raw.mood && moodOf(raw.mood).key === raw.mood ? raw.mood : "happy",
+            mood: MOODS.some(function(m){ return m.key === raw.mood; }) ? raw.mood : "happy",
             tags: Array.isArray(raw.tags) ? raw.tags.slice(0,8) : [],
             createdAt: raw.createdAt || Date.now(),
             updatedAt: raw.updatedAt || raw.createdAt || Date.now()
           };
-          if(existing[item.id]) item.id = uid();
-          existing[item.id] = true;
+          if(seen[item.id]) item.id = uid();
+          seen[item.id] = true;
           entries.push(item);
           added++;
         });
@@ -856,7 +1297,7 @@
     reader.readAsText(file);
   }
 
-  /* ================= 弹层 ================= */
+  /* ---------- 确认弹层 ---------- */
   var pendingOk = null;
   function confirmBox(title, text, okText, fn){
     $("mTitle").textContent = title;
@@ -870,7 +1311,7 @@
     pendingOk = null;
   }
 
-  /* ================= 事件绑定 ================= */
+  /* ---------- 事件 ---------- */
   function bind(){
     document.addEventListener("click", function(ev){
       var t = ev.target.closest("[data-go]");
@@ -879,33 +1320,48 @@
       var open = ev.target.closest("[data-open]");
       if(open){ openDetail(open.getAttribute("data-open")); return; }
 
-      var chip = ev.target.closest("[data-mood]");
-      if(chip){
-        state.mood = chip.getAttribute("data-mood");
-        renderList();
+      var day = ev.target.closest("[data-day]");
+      if(day){
+        var key = day.getAttribute("data-day");
+        var hit = entries.filter(function(e){ return e.date === key; });
+        if(hit.length === 1){ openDetail(hit[0].id); }
+        else if(hit.length > 1){ state.q = ""; $("q").value = ""; go("list"); toast(key + " 有 " + hit.length + " 篇日记"); }
+        else { toast(key + " 还没有日记，去写一篇吧"); }
         return;
       }
+
+      var chip = ev.target.closest("[data-mood]");
+      if(chip){ state.mood = chip.getAttribute("data-mood"); renderList(); return; }
 
       var pick = ev.target.closest("[data-pick]");
-      if(pick){
-        draftMood = pick.getAttribute("data-pick");
-        renderMoodPicker();
-        return;
-      }
+      if(pick){ draftMood = pick.getAttribute("data-pick"); renderMoodPicker(); return; }
     });
 
-    $("q").addEventListener("input", function(e){
-      state.q = e.target.value;
-      renderList();
-    });
-    $("sort").addEventListener("change", function(e){
-      state.sort = e.target.value;
-      renderList();
-    });
+    $("q").addEventListener("input", function(e){ state.q = e.target.value; renderList(); });
+    $("sort").addEventListener("change", function(e){ state.sort = e.target.value; renderList(); });
     $("fContent").addEventListener("input", function(e){
       $("counter").textContent = String(e.target.value).replace(/\s/g,"").length + " 字";
     });
     $("entryForm").addEventListener("submit", onSubmit);
+
+    $("btnSearch").onclick = function(){
+      go("list");
+      setTimeout(function(){ $("q").focus(); }, 120);
+    };
+    $("peekClose").onclick = function(){
+      peekOpen = false;
+      document.querySelector(".peek").style.display = "none";
+    };
+    $("calPrev").onclick = function(){
+      state.calMonth--;
+      if(state.calMonth < 0){ state.calMonth = 11; state.calYear--; }
+      renderCalendar();
+    };
+    $("calNext").onclick = function(){
+      state.calMonth++;
+      if(state.calMonth > 11){ state.calMonth = 0; state.calYear++; }
+      renderCalendar();
+    };
 
     $("backFromDetail").onclick = function(){ go("list"); };
     $("editEntry").onclick = function(){
@@ -918,7 +1374,7 @@
     $("delEntry").onclick = function(){
       var e = entries.find(function(x){ return x.id === state.detailId; });
       if(!e) return;
-      confirmBox("删除这篇日记？", "「" + (e.title||"无标题") + "」将被永久删除，无法恢复。", "删除", function(){
+      confirmBox("删除这篇日记？", "「" + (e.title || "无标题") + "」将被永久删除，无法恢复。", "删除", function(){
         entries = entries.filter(function(x){ return x.id !== e.id; });
         save();
         closeBox();
@@ -946,12 +1402,11 @@
     $("fontSize").onchange = function(e){
       settings.fontSize = Number(e.target.value) || 15;
       saveSettings();
-      renderSettings();
       toast("字号已更新");
     };
     $("clearBtn").onclick = function(){
       if(!entries.length){ toast("目前没有日记"); return; }
-      confirmBox("清空全部日记？", "共 " + entries.length + " 篇日记将被永久删除，此操作不可撤销。建议先导出备份。", "全部清空", function(){
+      confirmBox("清空全部日记？", "共 " + entries.length + " 篇日记将被永久删除，不可撤销。建议先导出备份。", "全部清空", function(){
         entries = [];
         save();
         closeBox();
@@ -961,7 +1416,7 @@
     };
   }
 
-  /* ================= 启动 ================= */
+  /* ---------- 启动 ---------- */
   function init(){
     load();
     bind();
@@ -969,6 +1424,7 @@
     renderHome();
     $("fDate").value = todayStr();
     renderMoodPicker();
+    document.documentElement.style.setProperty("--reading", (settings.fontSize || 15) + "px");
   }
 
   if(document.readyState === "loading"){
