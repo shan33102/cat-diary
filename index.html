@@ -221,7 +221,8 @@
   .spark-lab span{flex:1;text-align:center;font-size:9.5px;color:var(--ink-soft)}
 
   /* ---------- 主网格 ---------- */
-  .grid-home{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+  .grid-home{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px;align-items:start}
+  .col-left{display:flex;flex-direction:column;gap:18px;min-width:0}
   .card{
     background:rgba(255,255,255,.94);
     border:1px solid rgba(255,255,255,.95);
@@ -241,15 +242,20 @@
   .mood-body{display:flex;gap:20px;align-items:center}
   .mood-orb{
     width:104px;height:104px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;
-    background:conic-gradient(#FFC2D2 0turn 1turn);
-    box-shadow:0 10px 26px rgba(255,179,199,.36), inset 0 0 0 8px #fff;
-    position:relative;font-size:38px;
+    background:linear-gradient(150deg,#FFE1E8,#FFF0F4);
+    box-shadow:0 12px 26px rgba(255,179,199,.3);
+    position:relative;font-size:36px;
   }
   .mood-orb::after{
-    content:"";position:absolute;inset:12px;border-radius:50%;background:#fff;
+    content:"";position:absolute;inset:9px;border-radius:50%;background:#fff;
+    box-shadow:0 4px 12px rgba(255,179,199,.18);
   }
   .mood-orb span{position:relative;z-index:1;line-height:1}
-  .mood-orb small{position:absolute;bottom:-2px;font-size:10.5px;color:var(--ink-soft);background:#fff;border-radius:99px;padding:1px 9px;box-shadow:var(--sh-xs);z-index:2}
+  .mood-orb small{
+    position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);
+    font-size:10px;color:#C0808F;background:#fff;border-radius:99px;padding:1px 9px;
+    box-shadow:0 4px 10px rgba(212,158,170,.16);z-index:2;white-space:nowrap;
+  }
   .mood-bars{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0}
   .mood-row{display:flex;align-items:center;gap:9px;font-size:12px}
   .mood-row .e{font-size:14px;width:20px;flex-shrink:0}
@@ -269,9 +275,9 @@
   .cal-nav button:hover{background:var(--pink-soft);color:var(--pink-deep)}
   .cal-week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px}
   .cal-week span{text-align:center;font-size:10.5px;color:var(--ink-soft)}
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
   .cal-cell{
-    position:relative;aspect-ratio:1;border-radius:11px;background:#FCF7F8;
+    position:relative;height:38px;border-radius:10px;background:#FCF7F8;
     display:grid;place-items:center;font-size:11.5px;color:#B7A5A2;transition:.16s;
   }
   .cal-cell.empty{background:transparent}
@@ -293,7 +299,7 @@
   .cal-legend i{width:8px;height:8px;border-radius:3px;background:var(--pink-deep)}
 
   /* 最近日记 */
-  .recent{margin-top:18px}
+  .recent{}
   .recent-list{display:flex;flex-direction:column;gap:9px}
   .mini{
     display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;
@@ -566,14 +572,24 @@
     <div class="stats" id="stats"></div>
 
     <div class="grid-home">
-      <div class="card">
-        <div class="card-head">
-          <h3><span class="ico">🌸</span>今日心情</h3>
-          <button class="link" data-go="list">全部日记 →</button>
+      <div class="col-left">
+        <div class="card">
+          <div class="card-head">
+            <h3><span class="ico">🌸</span>今日心情</h3>
+            <button class="link" data-go="list">全部日记 →</button>
+          </div>
+          <div class="mood-body">
+            <div class="mood-orb" id="moodOrb"><span>🐾</span><small id="moodOrbLabel">还没记录</small></div>
+            <div class="mood-bars" id="moodBars"></div>
+          </div>
         </div>
-        <div class="mood-body">
-          <div class="mood-orb" id="moodOrb"><span>🐾</span><small id="moodOrbLabel">还没记录</small></div>
-          <div class="mood-bars" id="moodBars"></div>
+
+        <div class="card recent">
+          <div class="card-head">
+            <h3><span class="ico">📖</span>最近日记</h3>
+            <button class="link" data-go="list">查看全部 →</button>
+          </div>
+          <div class="recent-list" id="recent"></div>
         </div>
       </div>
 
@@ -592,17 +608,9 @@
         <div class="cal-grid" id="calGrid"></div>
         <div class="cal-legend">
           <span><i></i>有日记</span>
-          <span><i style="background:#A8DCC9"></i>心情越好颜色越暖</span>
+          <span><i style="background:#A8DCC9"></i>不同心情用不同底色</span>
         </div>
       </div>
-    </div>
-
-    <div class="card recent">
-      <div class="card-head">
-        <h3><span class="ico">📖</span>最近日记</h3>
-        <button class="link" data-go="list">查看全部 →</button>
-      </div>
-      <div class="recent-list" id="recent"></div>
     </div>
   </section>
 
@@ -812,7 +820,7 @@
   var settings = { fontSize: 15 };
   var state = {
     view: "home", editingId: null, detailId: null,
-    q: "", mood: "all", sort: "date-desc",
+    q: "", mood: "all", sort: "date-desc", date: null,
     calYear: new Date().getFullYear(), calMonth: new Date().getMonth()
   };
   var draftMood = "happy";
@@ -1099,6 +1107,7 @@
   function currentList(){
     var q = state.q.trim().toLowerCase();
     return entries.filter(function(e){
+      if(state.date && e.date !== state.date) return false;
       if(state.mood !== "all" && e.mood !== state.mood) return false;
       if(!q) return true;
       var hay = [e.title, e.content, (e.tags||[]).join(" ")].join(" ").toLowerCase();
@@ -1116,6 +1125,9 @@
       chips += '<button class="chip' + (state.mood === m.key ? " on" : "") + '" data-mood="' + m.key + '">' +
         m.emoji + " " + m.label + '</button>';
     });
+    if(state.date){
+      chips += '<button class="chip on" data-clear-date="1">📅 ' + esc(relDay(state.date)) + ' ✕</button>';
+    }
     $("moodFilter").innerHTML = chips;
 
     var list = currentList();
@@ -1325,10 +1337,13 @@
         var key = day.getAttribute("data-day");
         var hit = entries.filter(function(e){ return e.date === key; });
         if(hit.length === 1){ openDetail(hit[0].id); }
-        else if(hit.length > 1){ state.q = ""; $("q").value = ""; go("list"); toast(key + " 有 " + hit.length + " 篇日记"); }
+        else if(hit.length > 1){ state.date = key; state.q = ""; $("q").value = ""; go("list"); }
         else { toast(key + " 还没有日记，去写一篇吧"); }
         return;
       }
+
+      var clearDate = ev.target.closest("[data-clear-date]");
+      if(clearDate){ state.date = null; renderList(); return; }
 
       var chip = ev.target.closest("[data-mood]");
       if(chip){ state.mood = chip.getAttribute("data-mood"); renderList(); return; }
@@ -1337,7 +1352,11 @@
       if(pick){ draftMood = pick.getAttribute("data-pick"); renderMoodPicker(); return; }
     });
 
-    $("q").addEventListener("input", function(e){ state.q = e.target.value; renderList(); });
+    $("q").addEventListener("input", function(e){
+      state.q = e.target.value;
+      if(state.q) state.date = null;
+      renderList();
+    });
     $("sort").addEventListener("change", function(e){ state.sort = e.target.value; renderList(); });
     $("fContent").addEventListener("input", function(e){
       $("counter").textContent = String(e.target.value).replace(/\s/g,"").length + " 字";
